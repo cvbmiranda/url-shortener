@@ -18,25 +18,49 @@ export async function urlRoutes(app: FastifyInstance) {
 
   typedApp.post(
     '/api/urls',
-    { schema: { body: createUrlBodySchema } },
+    {
+      schema: {
+        tags: ['URLs'],
+        summary: 'Cria uma nova URL encurtada',
+        body: createUrlBodySchema,
+      },
+    },
     controller.create
   );
 
   typedApp.get(
     '/api/urls/:code',
-    { schema: { params: urlParamsSchema } },
+    {
+      schema: {
+        tags: ['URLs'],
+        summary: 'Retorna os metadados de uma URL curta',
+        params: urlParamsSchema,
+      },
+    },
     controller.getMetadata
   );
 
   typedApp.delete(
     '/api/urls/:code',
-    { schema: { params: urlParamsSchema } },
+    {
+      schema: {
+        tags: ['URLs'],
+        summary: 'Remove uma URL curta',
+        params: urlParamsSchema,
+      },
+    },
     controller.delete
   );
 
   typedApp.get(
     '/:code',
-    { schema: { params: urlParamsSchema } },
+    {
+      schema: {
+        tags: ['URLs'],
+        summary: 'Redireciona para a URL original (302) e registra o clique',
+        params: urlParamsSchema,
+      },
+    },
     controller.redirect
   );
 }

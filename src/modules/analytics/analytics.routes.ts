@@ -18,6 +18,8 @@ export async function analyticsRoutes(app: FastifyInstance) {
     '/api/urls/:code/analytics',
     {
       schema: {
+        tags: ['Analytics'],
+        summary: 'Retorna metricas de cliques de uma URL com filtro opcional por periodo',
         params: analyticsParamsSchema,
         querystring: analyticsQuerySchema,
       },

@@ -6,6 +6,8 @@
     "postinstall": "prisma skills sync || exit 0"
   },
   "dependencies": {
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
     "@prisma/client": "^6.19.3",
     "fastify": "^5.12.9",
     "fastify-type-provider-zod": "^7.0.0",
