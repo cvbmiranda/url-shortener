@@ -1,3 +1,5 @@
+import { prisma } from '../../lib/prisma';
+
 export interface UrlRecord {
   id: string;
   shortCode: string;
@@ -6,14 +8,12 @@ export interface UrlRecord {
   expiresAt: Date | null;
 }
 
-// Contrato que qualquer banco (memoria ou Postgres) precisa cumprir
 export interface UrlRepository {
   create(data: Omit<UrlRecord, 'id' | 'createdAt'>): Promise<UrlRecord>;
   findByCode(shortCode: string): Promise<UrlRecord | null>;
   deleteByCode(shortCode: string): Promise<boolean>;
 }
 
-// Implementacao temporaria em memoria  
 export class InMemoryUrlRepository implements UrlRepository {
   private items = new Map<string, UrlRecord>();
 
@@ -36,5 +36,31 @@ export class InMemoryUrlRepository implements UrlRepository {
 
   async deleteByCode(shortCode: string): Promise<boolean> {
     return this.items.delete(shortCode);
+  }
+}
+
+export class PrismaUrlRepository implements UrlRepository {
+  async create(data: Omit<UrlRecord, 'id' | 'createdAt'>): Promise<UrlRecord> {
+    return prisma.url.create({
+      data: {
+        shortCode: data.shortCode,
+        originalUrl: data.originalUrl,
+        expiresAt: data.expiresAt,
+      },
+    });
+  }
+
+  async findByCode(shortCode: string): Promise<UrlRecord | null> {
+    return prisma.url.findUnique({
+      where: { shortCode },
+    });
+  }
+
+  async deleteByCode(shortCode: string): Promise<boolean> {
+    const result = await prisma.url.deleteMany({
+      where: { shortCode },
+    });
+
+    return result.count > 0;
   }
 }

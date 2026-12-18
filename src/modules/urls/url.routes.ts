@@ -1,14 +1,18 @@
 import { FastifyInstance } from 'fastify';
 import { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { PrismaAnalyticsRepository } from '../analytics/analytics.repository';
+import { AnalyticsService } from '../analytics/analytics.service';
 import { UrlController } from './url.controller';
-import { InMemoryUrlRepository } from './url.repository';
+import { PrismaUrlRepository } from './url.repository';
 import { createUrlBodySchema, urlParamsSchema } from './url.schema';
 import { UrlService } from './url.service';
 
 export async function urlRoutes(app: FastifyInstance) {
-  const repository = new InMemoryUrlRepository();
+  const repository = new PrismaUrlRepository();
+  const analyticsRepository = new PrismaAnalyticsRepository();
   const service = new UrlService(repository);
-  const controller = new UrlController(service);
+  const analyticsService = new AnalyticsService(analyticsRepository, repository);
+  const controller = new UrlController(service, analyticsService);
 
   const typedApp = app.withTypeProvider<ZodTypeProvider>();
 

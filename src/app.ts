@@ -3,20 +3,24 @@ import {
   serializerCompiler,
   validatorCompiler,
 } from 'fastify-type-provider-zod';
+import { analyticsRoutes } from './modules/analytics/analytics.routes';
 import { urlRoutes } from './modules/urls/url.routes';
 
 export function buildApp() {
   const app = Fastify({ logger: true });
 
-  // Conecta o Zod como validador e serializador oficial do Fastify
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
 
-  // Endpoint de saude para monitoramento e Docker
+  app.get('/', async () => {
+    return { name: 'url-shortener-api', status: 'ok' };
+  });
+
   app.get('/health', async () => {
     return { status: 'ok' };
   });
 
+  app.register(analyticsRoutes);
   app.register(urlRoutes);
 
   return app;
